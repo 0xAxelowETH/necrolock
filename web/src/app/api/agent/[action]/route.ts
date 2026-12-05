@@ -22,6 +22,7 @@
  */
 import { encodeFunctionData, erc20Abi, formatEther, formatUnits, getAddress, isAddress, keccak256, parseEther, parseUnits, toHex, type Address, type Hex } from "viem";
 import { after } from "next/server";
+import { getCache } from "@vercel/functions";
 
 import {
   bankrRead,
@@ -162,6 +163,35 @@ function planJob(key: string, start: () => PlanJob["promise"]): PlanJob {
   job.promise.catch(() => planJobs.delete(key));
   planJobs.set(key, job);
   return job;
+}
+
+/**
+ * Mined …dead salts, shared by every server instance (Vercel's Runtime Cache), so the same launch request is mined
+ * once instead of once per instance: mining is nearly all of this API's CPU time. Only the salt is kept, never a plan
+ * (a plan carries a deadline and the launchpad's signature). plan() checks a given salt itself: it refuses one whose
+ * token misses the launchpad's vanity rule or one already used, and any refusal falls back to mining, as before.
+ */
+const SALT_TTL_SECONDS = 7 * 24 * 3600;
+type Planned = { params: { salt: Hex } };
+async function planWithSaltCache<P extends Planned>(key: string, plan: (salt?: Hex) => Promise<P>): Promise<P> {
+  let cache: ReturnType<typeof getCache> | null = null;
+  try {
+    cache = getCache();
+  } catch {
+    cache = null;
+  }
+  const k = `necrolock:launch-salt:v1:${keccak256(toHex(key))}`;
+  const hit = await cache?.get(k).catch(() => null);
+  if (typeof hit === "string" && /^0x[0-9a-f]{64}$/i.test(hit)) {
+    try {
+      return await plan(hit as Hex);
+    } catch {
+      // Used, refused or a read failed: mine it as before.
+    }
+  }
+  const fresh = await plan();
+  await cache?.set(k, fresh.params.salt, { ttl: SALT_TTL_SECONDS, name: "launch salt" }).catch(() => undefined);
+  return fresh;
 }
 
 const hits = new Map<string, number[]>();
@@ -372,7 +402,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/agent/[actio
         };
         // Mining the …dead salt usually takes seconds but now and then much longer, past what an agent's HTTP call
         // waits. Past the budget, answer "still working" and keep mining; the same call again picks up the plan.
-        const job = planJob(`${net}:${JSON.stringify(input, (_k, v) => (typeof v === "bigint" ? v.toString() : v))}`, () => client.plan(input as never));
+        const jobKey = `${net}:${JSON.stringify(input, (_k, v) => (typeof v === "bigint" ? v.toString() : v))}`;
+        const job = planJob(jobKey, () => planWithSaltCache(jobKey, (salt) => client.plan((salt ? { ...input, salt } : input) as never)));
         const plan = await Promise.race([job.promise, new Promise<null>((r) => setTimeout(() => r(null), PLAN_BUDGET_MS))]);
         if (!plan) {
           after(() => job.promise.catch(() => undefined));

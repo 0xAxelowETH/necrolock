@@ -142,6 +142,12 @@ export default async function TokenOgImage({ params }: { params: Promise<{ addre
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      // Kept on Vercel's CDN so each share card is drawn once, not on every crawler hit (drawing costs ~1 s of CPU).
+      // An hour when the card is complete; only a minute for a coin not found yet or whose logo didn't load in time,
+      // so a fresh launch's card fills in soon. The coin page itself stays live either way.
+      headers: { "Vercel-CDN-Cache-Control": launch && logo ? "max-age=3600, stale-while-revalidate=86400" : "max-age=60" },
+    },
   );
 }

@@ -179,6 +179,9 @@ export default async function OpengraphImage() {
         { name: "Grotesk", data: grotesk700, weight: 700, style: "normal" },
         { name: "Mono", data: mono, weight: 500, style: "normal" },
       ],
+      // Kept on Vercel's CDN for a day (the card only changes with a deploy, which clears the CDN); five minutes when
+      // Bankr's logo couldn't be fetched, so the chip gets it back soon.
+      headers: { "Vercel-CDN-Cache-Control": bankr ? "max-age=86400, stale-while-revalidate=604800" : "max-age=300" },
     },
   );
 }

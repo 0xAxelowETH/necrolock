@@ -1,6 +1,7 @@
 ---
 name: necrolock
 description: "Launch, trade and earn on Necrolock, the Bankr Launch SDK launchpad on Base (#4), BNB Chain (#1), Robinhood Chain (#4) and Arbitrum (#1) where liquidity is locked for good and every token address ends in 'dead'. Use when the user wants to launch a coin on Necrolock, look up, buy or sell a Necrolock coin, claim creator, launchpad or holder fees, or release vesting."
+tags: [launchpad, token-launcher, bankr, base, bnb-chain, robinhood-chain, arbitrum, uniswap]
 ---
 
 # Necrolock
