@@ -1,0 +1,596 @@
+@import "tailwindcss";
+
+/* ── Necrolock terminal ────────────────────────────────────────────────────
+   Dense, data-first trading UI. Crypt-violet graphite panels, toxic lime for actions
+   (dark text on lime), a teal/rose pair for direction, amber for anything that needs
+   care (paused pairs, testnet, launch tax). Every number is set in mono with tabular figures. */
+@theme {
+  --color-bg: #060508;
+  --color-panel: #0e0c13;
+  --color-panel-2: #15121c;
+  --color-panel-3: #1e1a28;
+  --color-line: #251f33;
+  --color-line-strong: #3b3352;
+
+  --color-ink: #e4e0ea;
+  --color-ink-2: #aca4bd;
+  --color-ink-3: #776f8c;
+
+  --color-brand: #a3e04f;
+  --color-brand-hover: #b5ea6a;
+  --color-brand-ink: #c3e89a;
+  --color-on-brand: #0a1203;
+  --color-blood: #ff2d55;
+  --color-up: #2ec4a6;
+  --color-down: #ff2d55;
+  --color-amber: #e8b04b;
+
+  --radius-panel: 3px;
+  --radius-ctl: 2px;
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-feed-in: feed-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-flash-up: flash-up 1.4s ease-out;
+  --animate-flash-down: flash-down 1.4s ease-out;
+  --animate-sheet-in: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 0.18s ease-out;
+  --animate-live: live 2s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes feed-in {
+    from {
+      transform: translateY(-6px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes flash-up {
+    from {
+      background-color: rgb(46 196 166 / 0.22);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+  @keyframes flash-down {
+    from {
+      background-color: rgb(242 92 120 / 0.22);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      transform: scale(0.98);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes live {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-grotesk), var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-headline: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  /* Grid and flex children default to their content's width, so one long title, address or code line widened whole
+     pages past the screen on phones. Let them shrink; long content truncates, wraps or scrolls inside itself. */
+  .grid > * {
+    min-width: 0;
+  }
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: rgb(182 255 59 / 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 1px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .panel-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    border-radius: var(--radius-ctl);
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.12s,
+      border-color 0.12s,
+      color 0.12s,
+      opacity 0.12s;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+  }
+  .btn-lg {
+    min-height: 3rem;
+    font-size: 0.9375rem;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-hover);
+  }
+  .btn-ghost {
+    border-color: var(--color-line-strong);
+    background: var(--color-panel-2);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-panel-3);
+    border-color: #414a5f;
+  }
+  .btn-quiet {
+    color: var(--color-ink-2);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-panel-2);
+    color: var(--color-ink);
+  }
+  .btn-buy {
+    background: var(--color-up);
+    color: #04150e;
+  }
+  .btn-buy:hover:not(:disabled) {
+    background: #3dd59b;
+  }
+  .btn-sell {
+    background: var(--color-down);
+    color: #1d0409;
+  }
+  .btn-sell:hover:not(:disabled) {
+    background: #ff5a78;
+  }
+  .btn-amber {
+    background: var(--color-amber);
+    color: #1c1303;
+  }
+  .btn-amber:hover:not(:disabled) {
+    background: #f0c066;
+  }
+
+  .input {
+    width: 100%;
+    min-height: 2.5rem;
+    border-radius: var(--radius-ctl);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-bg);
+    padding: 0.5rem 0.7rem;
+    color: var(--color-ink);
+    font-size: 16px; /* no iOS zoom on focus */
+    transition: border-color 0.12s;
+  }
+  @media (min-width: 768px) {
+    .input {
+      font-size: 0.875rem;
+    }
+  }
+  .input::placeholder {
+    color: var(--color-ink-3);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-down);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+
+  /* Segmented control (tabs, timeframes, buy/sell). */
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-ctl);
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+  }
+  .seg > button,
+  .seg > a {
+    min-height: 2rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .seg > button:hover,
+  .seg > a:hover {
+    color: var(--color-ink);
+  }
+  .seg > [aria-pressed="true"],
+  .seg > [aria-selected="true"],
+  .seg > [aria-current="page"] {
+    background: var(--color-panel-3);
+    color: var(--color-ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 3px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-panel-2);
+    padding: 0.05rem 0.4rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .skeleton {
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--color-panel-2) 0%, var(--color-panel-3) 50%, var(--color-panel-2) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.25rem;
+    border-radius: 3px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-panel-2);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+  }
+
+  /* Touch screens: every control is at least 40px tall. */
+  @media (pointer: coarse) {
+    .btn-sm,
+    .seg > button,
+    .seg > a,
+    .tap {
+      min-height: 2.5rem;
+    }
+    .tap-w {
+      min-width: 2.5rem;
+    }
+  }
+
+  .scroll-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Necrolock: crypt surfaces ─────────────────────────────────────────────
+   A faint grave-grid behind the page, tombstone cards for coins, and the lime glow
+   reserved for the `dead` suffix and primary actions. */
+@layer components {
+  .crypt-bg {
+    background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(124 77 196 / 0.14), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  /* The grave-grid, only behind the home hero, fading out toward the edges. */
+  .hero-grid {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 60% 65% at 50% 35%, black 25%, transparent 75%);
+  }
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .tomb {
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: 22px 22px 2px 2px;
+    background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel) 60%);
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .tomb:hover {
+    border-color: rgb(163 224 79 / 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -20px rgb(163 224 79 / 0.35);
+  }
+  .dead-suffix {
+    color: var(--color-brand);
+    text-shadow: none;
+    font-weight: 600;
+  }
+  .glow-brand {
+    box-shadow: 0 6px 20px -12px rgb(163 224 79 / 0.45);
+  }
+  /* A quiet context line above a heading: sentence case, normal tracking, muted. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-brand-ink);
+  }
+}
+
+/* ── Necrolock: aggressive layer ───────────────────────────────────────────
+   Condensed uppercase headlines, cut-corner buttons, hazard stripes, scanlines,
+   noise, a red/lime glitch and a scrolling coin ticker. */
+@layer components {
+  .headline {
+    font-family: var(--font-headline);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
+  }
+  /* Kept as a hook; no colour fringing (it strains the eyes). */
+  .glitch {
+  }
+  .btn-cut {
+    border-radius: 0 !important;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    letter-spacing: 0.01em;
+    font-weight: 700;
+  }
+  .hazard {
+    height: 3px;
+    background: repeating-linear-gradient(-45deg, var(--color-brand) 0 8px, transparent 8px 16px);
+    opacity: 0.35;
+  }
+  .scanlines {
+    position: relative;
+  }
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 4px);
+    mix-blend-mode: overlay;
+  }
+  .noise::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .skull-glow {
+    filter: drop-shadow(0 0 24px rgb(163 224 79 / 0.18));
+  }
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+  .corner-tag {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
+  }
+}
+
+/* ── How it works: isometric launch diagram (launch-diagram.tsx) ─────────── */
+.launch-diagram {
+  --ld-line: var(--color-line-strong);
+  --ld-dim: 0.38;
+}
+.launch-diagram .ld-dot { fill: var(--color-line); }
+.launch-diagram .ld-layer { transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.launch-diagram .ld-layer * { transition: stroke 0.6s ease, fill 0.6s ease, opacity 0.6s ease; }
+.launch-diagram .ld-top { fill: var(--color-panel-2); stroke: var(--ld-line); stroke-width: 1; }
+.launch-diagram .ld-side { fill: var(--color-panel-3); stroke: var(--ld-line); stroke-width: 1; }
+.launch-diagram .ld-side-2 { fill: var(--color-panel); stroke: var(--ld-line); stroke-width: 1; }
+.launch-diagram .ld-inset { fill: none; stroke: var(--ld-line); stroke-dasharray: 2 5; }
+.launch-diagram .ld-post .ld-top { fill: var(--color-panel-3); }
+.launch-diagram .ld-engrave {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  fill: var(--color-ink-3);
+}
+.launch-diagram .ld-guides { transition: opacity 0.5s ease; }
+.launch-diagram .ld-guides line { stroke: var(--ld-line); stroke-dasharray: 3 4; }
+.launch-diagram[data-step="2"] .ld-guides { opacity: 0; }
+.launch-diagram .ld-padlock rect,
+.launch-diagram .ld-padlock path,
+.launch-diagram .ld-padlock circle { stroke: var(--color-ink-3); stroke-width: 1.2; fill: none; transition: stroke 0.6s ease; }
+.launch-diagram .ld-well { fill: var(--color-bg); }
+.launch-diagram .ld-ring { fill: none; stroke: var(--color-ink-3); stroke-width: 7; stroke-dasharray: 14 9; }
+.launch-diagram .ld-ring-inner { fill: none; stroke: var(--ld-line); stroke-width: 1; }
+.launch-diagram .ld-liquid { opacity: 0; transition: opacity 0.8s ease; }
+.launch-diagram .ld-coin-side { fill: #6f9a33; stroke: var(--color-on-brand); stroke-width: 1; }
+.launch-diagram .ld-ridge { stroke: var(--color-on-brand); stroke-opacity: 0.45; stroke-width: 1; }
+.launch-diagram .ld-coin-top { fill: var(--color-brand); stroke: var(--color-on-brand); stroke-width: 1; }
+.launch-diagram .ld-coin-rim { fill: none; stroke: var(--color-on-brand); stroke-opacity: 0.5; }
+.launch-diagram .ld-coin-mark { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--color-on-brand); }
+
+.launch-diagram .ld-callout { opacity: 0.4; transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.launch-diagram .ld-callout polyline { fill: none; stroke: var(--color-ink-3); stroke-width: 1; }
+.launch-diagram .ld-callout-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; fill: var(--color-ink); }
+.launch-diagram .ld-callout-note { font-family: var(--font-sans); font-size: 11px; fill: var(--color-ink-3); }
+/* On phones the drawing scales down to ~0.75: larger callout type keeps the labels readable. */
+@media (max-width: 640px) {
+  .launch-diagram .ld-callout-title { font-size: 16px; }
+  .launch-diagram .ld-callout-note { font-size: 13px; }
+}
+
+/* the active step lights its layer and callout */
+.launch-diagram[data-step="1"] .ld-pool .ld-top { stroke: var(--color-brand); }
+.launch-diagram[data-step="0"] [data-for="0"],
+.launch-diagram[data-step="1"] [data-for="1"],
+.launch-diagram[data-step="2"] [data-for="2"] { opacity: 1; }
+.launch-diagram[data-step="0"] [data-for="0"] polyline,
+.launch-diagram[data-step="1"] [data-for="1"] polyline,
+.launch-diagram[data-step="2"] [data-for="2"] polyline { stroke: var(--color-brand); }
+.launch-diagram[data-step="1"] .ld-ring,
+.launch-diagram[data-step="2"] .ld-ring { stroke: var(--color-brand); }
+.launch-diagram[data-step="1"] .ld-liquid,
+.launch-diagram[data-step="2"] .ld-liquid { opacity: 1; }
+.launch-diagram[data-step="2"] .ld-lock .ld-top { stroke: var(--color-blood); }
+.launch-diagram[data-step="2"] .ld-padlock rect,
+.launch-diagram[data-step="2"] .ld-padlock path,
+.launch-diagram[data-step="2"] .ld-padlock circle { stroke: var(--color-blood); }
+
+/* motion: the coin floats, the pool ring turns, the progress bar fills */
+.launch-diagram .ld-bob { animation: ld-bob 3.2s ease-in-out infinite; }
+.launch-diagram[data-step="1"] .ld-ring,
+.launch-diagram[data-step="2"] .ld-ring { animation: ld-flow 1.6s linear infinite; }
+.launch-diagram .ld-progress { width: 0; animation-name: ld-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+.launch-diagram[data-paused] .ld-progress,
+.launch-diagram[data-paused] .ld-bob,
+.launch-diagram[data-paused] .ld-ring { animation-play-state: paused; }
+@keyframes ld-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes ld-flow { to { stroke-dashoffset: -46; } }
+@keyframes ld-progress { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .launch-diagram .ld-bob, .launch-diagram .ld-ring { animation: none; }
+  .launch-diagram .ld-layer, .launch-diagram .ld-callout { transition: none; }
+}
+
+/* Skill page console: the agent's "typing" dots and the composer caret. */
+.typing-dot { animation: typing-dot 1s ease-in-out infinite; }
+.caret { animation: caret-blink 1s steps(1) infinite; }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot, .caret { animation: none; }
+}

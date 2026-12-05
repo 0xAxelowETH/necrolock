@@ -1,0 +1,8 @@
+# Files never uploaded to Vercel. Env values are set in the Vercel dashboard / CLI instead.
+.env
+.env.*
+!.env.example
+node_modules
+.next
+.vercel
+*.tsbuildinfo
