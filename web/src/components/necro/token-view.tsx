@@ -21,6 +21,7 @@ import { DeadAddress } from "./dead-address";
 import { NumText } from "./num-text";
 import { isOfficialToken, isRetiredToken, officialToken, retiredToken } from "@/lib/site";
 import { PriceChart } from "./price-chart";
+import { SnipeCountdown } from "./snipe-countdown";
 import { CoinHolderRewards } from "./holder-rewards";
 import { TradePanel } from "./trade-panel";
 import { VestingPanel } from "./vesting-panel";
@@ -164,7 +165,8 @@ function TokenViewInner({ token, net }: { token: Address; net: Net }) {
         </div>
 
         <div className="contents lg:block lg:space-y-4">
-          <div className="order-2">
+          <div className="order-2 space-y-4">
+            <SnipeCountdown tradingStart={li.tradingStart} schedule={fee} />
             <TradePanel token={token} symbol={symbol} poolKey={key} quote={quote} tradingOpen={tradingOpen} net={net} />
           </div>
           <div className="order-5 space-y-4">

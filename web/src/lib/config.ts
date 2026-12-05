@@ -35,6 +35,8 @@ const TEST_TOKENS = [
   "0x4c291e117784ce3ed34a18adf9f04a7048b6b0dc", // SDK, Base
   "0xc25169e3ada84e2976aaf413538c221c5a49dead", // BSTEST, BNB
   "0x970862bf2a47a3733a7d39fce0dc849bf5eddead", // SKCHK (skill check), Base
+  "0xa539fe462d6f02cc47de25887308225a5e6edead", // SKCHKX (Skill Check X), Base, hidden 2026-12-05
+  "0xf6fac192770af88eeded6cf52c6a450d8fabdead", // NTGAS (NecroTest Gasless), Robinhood, hidden 2026-12-05
   "0x637ceb0488f3263581f866e528d29955fb70dead", // NTEST (NecroTest RH), Robinhood
   "0xb00d378fb68fba04aa9d0e30e5cc5b99fce2dead", // NTARB (NecroTest ARB), Arbitrum
   "0x6985d94bcf32659e700b9bd8102340d59603dead", // BARB, Arbitrum: launched with a leftover "do not buy" description, relaunched (2026-12-04)

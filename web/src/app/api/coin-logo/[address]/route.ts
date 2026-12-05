@@ -15,8 +15,9 @@ const metadataUriAbi = [{ type: "function", name: "metadataUri", stateMutability
 
 // Our own Pinata gateway first: it serves everything pinned through necrolock.fun (restricted to our pins), fast and
 // without public rate limits. The public ones race beside it for logos pinned elsewhere.
-const PINATA_GATEWAY = (process.env.PINATA_GATEWAY_URL || "https://green-general-mule-928.mypinata.cloud/ipfs/").replace(/\/?$/, "/");
-const GATEWAYS = [PINATA_GATEWAY, "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://ipfs.io/ipfs/"];
+// The dedicated gateway's URL lives only in the env (PINATA_GATEWAY_URL), so the public code doesn't hand out its bandwidth.
+const PINATA_GATEWAY = process.env.PINATA_GATEWAY_URL?.trim().replace(/\/?$/, "/");
+const GATEWAYS = [...(PINATA_GATEWAY ? [PINATA_GATEWAY] : []), "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://ipfs.io/ipfs/"];
 const LOGO_PX = 256;
 const MAX_BYTES = 2 * 1024 * 1024;
 const CACHE_OK = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
